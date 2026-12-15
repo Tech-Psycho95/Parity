@@ -1,0 +1,71 @@
+1
+00:00:00,400 --> 00:00:04,400
+Tokenized stocks trade around the clock.
+
+2
+00:00:04,400 --> 00:00:07,600
+But the stock markets behind them don't.
+
+3
+00:00:08,600 --> 00:00:13,200
+Parity brings tokenized-stock market
+information into one place.
+
+4
+00:00:13,200 --> 00:00:17,400
+Prices, liquidity, and how each asset
+compares with its reference market.
+
+5
+00:00:23,600 --> 00:00:28,600
+Open an asset to understand
+its premium or discount.
+
+6
+00:00:28,600 --> 00:00:34,000
+How fresh the reference price is,
+and what liquidity looks like.
+
+7
+00:00:34,000 --> 00:00:40,400
+Plus estimated slippage for different
+order sizes.
+
+8
+00:00:41,800 --> 00:00:46,600
+Not every price comparison
+is reliable.
+
+9
+00:00:46,600 --> 00:00:51,600
+When the market is closed or the reference
+is stale, Parity says "Not comparable".
+
+10
+00:00:52,600 --> 00:00:57,400
+Parity integrates Solana Mobile's
+wallet adapter.
+
+11
+00:00:57,400 --> 00:01:04,000
+Connect a wallet, then review and sign
+a Devnet Trade Ticket.
+
+12
+00:01:04,000 --> 00:01:12,400
+A demonstration transaction signed on devnet —
+no mainnet funds required.
+
+13
+00:01:13,400 --> 00:01:18,000
+CoinGecko market data. Finnhub reference
+prices. Native Solana Mobile integration.
+
+14
+00:01:22,600 --> 00:01:26,400
+Parity.
+
+15
+00:01:26,400 --> 00:01:29,600
+Know the gap before you act.
+Built for Solana Mobile.
