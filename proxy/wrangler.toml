@@ -1,0 +1,9 @@
+name = "parity-proxy"
+main = "src/index.ts"
+compatibility_date = "2024-12-01"
+
+[vars]
+# Set these with `wrangler secret put <NAME>` or in .dev.vars for local dev.
+# COINGECKO_API_KEY  (Pro key; if absent we fall back to the public/demo host)
+# CG_USE_DEMO = "true"   -> use https://api.coingecko.com/api/v3 with x-cg-demo-api-key
+# REFERENCE_API_KEY  (Finnhub; optional but needed for equity reference prices)

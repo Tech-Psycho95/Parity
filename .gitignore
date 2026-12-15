@@ -1,0 +1,28 @@
+# Secrets — never commit
+.dev.vars
+.env
+.env.local
+*.local.properties
+proxy/.dev.vars
+
+# Node / build
+node_modules/
+dist/
+.vibe/
+
+# Android build outputs
+app/android/.gradle/
+app/android/app/build/
+app/android/build/
+app/android/app/src/main/assets/index.android.bundle
+app/android/app/src/main/assets/dexes/
+
+# Expo
+app/.expo/
+
+# Misc
+*.log
+.DS_Store
+proxy/.wrangler/
+scan-secrets.js
+release-build.sh

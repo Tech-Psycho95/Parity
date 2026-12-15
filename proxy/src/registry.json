@@ -1,0 +1,46 @@
+{
+  "network": "solana",
+  "assets": [
+    {
+      "ticker": "TSLAx",
+      "name": "Tesla xStock",
+      "category": "stock",
+      "referenceSymbol": "TSLA",
+      "mint": "XsDoVfqeBukxuZHWhdvWHBhgEHjGNst4MLodqsJHzoB",
+      "referenceSource": "finnhub"
+    },
+    {
+      "ticker": "NVDAx",
+      "name": "NVIDIA xStock",
+      "category": "stock",
+      "referenceSymbol": "NVDA",
+      "mint": "Xsc9qvGR1efVDFGLrVsmkzv3qi45LTBjeUKSPmx9qEh",
+      "referenceSource": "finnhub"
+    },
+    {
+      "ticker": "AAPLx",
+      "name": "Apple xStock",
+      "category": "stock",
+      "referenceSymbol": "AAPL",
+      "mint": "XsbEhLAtcf6HdfpFZ5xEMdqW8nfAvcsP5bdudRLJzJp",
+      "referenceSource": "finnhub"
+    },
+    {
+      "ticker": "SPYx",
+      "name": "SP500 xStock (S&P 500)",
+      "category": "etf",
+      "referenceSymbol": "SPY",
+      "mint": "XsoCS1TfEyfFhfvj8EtZ528L3CaKBDBRqRapnBbDF2W",
+      "referenceSource": "finnhub",
+      "pythFeedId": "19e09bb805456ada3979a7d1cbb4b6d63babc3a0f8e8a9509f68afa5c4c11cd5"
+    },
+    {
+      "ticker": "QQQx",
+      "name": "Nasdaq xStock (QQQ)",
+      "category": "etf",
+      "referenceSymbol": "QQQ",
+      "mint": "Xs8S1uUs1zvS2p7iwtsG3b6fkhpvmwz4GYU3gWAmWHZ",
+      "referenceSource": "finnhub"
+    }
+  ]
+}
