@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { FlatList, RefreshControl, Text, TextInput, View } from 'react-native'
 import Ionicons from '@expo/vector-icons/Ionicons'
 import { useRouter } from 'expo-router'
+import { useSafeAreaInsets } from 'react-native-safe-area-context'
 
 import { useMarkets, type AssetQuote } from '@/features/parity/api'
 import { DATA_SOURCE } from '@/features/parity/config'
@@ -13,6 +14,7 @@ import { useAppCluster } from '@/features/cluster/data-access/cluster-provider'
 export function MarketsFeature() {
   const router = useRouter()
   const { cluster } = useAppCluster()
+  const insets = useSafeAreaInsets()
   const { data, isLoading, isError, error, refetch, isRefetching, dataUpdatedAt } = useMarkets()
   const [query, setQuery] = useState('')
 
@@ -27,7 +29,7 @@ export function MarketsFeature() {
   return (
     <View className="flex-1 bg-ivory">
       {/* Screen header */}
-      <View className="flex-row items-end justify-between px-5 pb-4 pt-3">
+      <View className="flex-row items-end justify-between px-5 pb-4" style={{ paddingTop: insets.top + 12 }}>
         <View>
           <Text className="text-[30px] font-bold tracking-tight text-ink">Markets</Text>
           <Text className="mt-1 text-[14px] text-slate">Tokenized stocks, in context.</Text>

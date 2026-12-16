@@ -21,14 +21,17 @@ function AppTabs() {
         tabBarActiveTintColor: '#365CF5',
         tabBarInactiveTintColor: '#697386',
         tabBarHideOnKeyboard: true,
-        tabBarLabelStyle: { fontSize: 11, fontWeight: '600', marginTop: -2 },
-        tabBarIconStyle: { marginTop: 4 },
+        tabBarLabelStyle: { fontSize: 11, fontWeight: '600', marginTop: 0 },
+        tabBarIconStyle: { marginTop: 6 },
+        tabBarItemStyle: { paddingVertical: 0 },
         tabBarStyle: {
           backgroundColor: '#FFFFFF',
           borderTopColor: '#E5E7EB',
           borderTopWidth: 1,
-          height: 64,
-          paddingBottom: 8,
+          height: 62,
+          paddingTop: 6,
+          paddingBottom: 6,
+          elevation: 0,
         },
       }}
     >
@@ -36,7 +39,7 @@ function AppTabs() {
         name="(wallet)"
         options={{
           tabBarIcon: ({ color, focused, size }) => (
-            <Ionicons color={color as string} name={focused ? 'stats-chart' : 'stats-chart-outline'} size={size} />
+            <Ionicons color={color as string} name={focused ? 'stats-chart' : 'stats-chart-outline'} size={22} />
           ),
           title: 'Markets',
         }}
@@ -45,7 +48,7 @@ function AppTabs() {
         name="tools"
         options={{
           tabBarIcon: ({ color, focused, size }) => (
-            <Ionicons color={color as string} name={focused ? 'construct' : 'construct-outline'} size={size} />
+            <Ionicons color={color as string} name={focused ? 'construct' : 'construct-outline'} size={22} />
           ),
           title: 'Tools',
         }}
@@ -54,7 +57,7 @@ function AppTabs() {
         name="settings"
         options={{
           tabBarIcon: ({ color, focused, size }) => (
-            <Ionicons color={color as string} name={focused ? 'settings' : 'settings-outline'} size={size} />
+            <Ionicons color={color as string} name={focused ? 'settings' : 'settings-outline'} size={22} />
           ),
           title: 'Settings',
         }}
