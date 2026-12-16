@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="docs/logo.svg" alt="Parity logo" width="132" />
+</p>
+
 # Parity
 
 **Know the gap before you act.**
