@@ -3,7 +3,6 @@ import '../global.css'
 import Ionicons from '@expo/vector-icons/Ionicons'
 import { Tabs } from 'expo-router/js-tabs'
 import { AppProviders } from '@/features/core/data-access/app-providers'
-import { useTheme } from '@/features/shell/data-access/use-theme'
 
 export default function Layout() {
   return (
@@ -14,19 +13,25 @@ export default function Layout() {
 }
 
 function AppTabs() {
-  const { backgroundColor, isDark, mutedColor, tintColor } = useTheme()
-
   return (
     <Tabs
       screenOptions={{
         headerShown: false,
-        sceneStyle: { backgroundColor },
-        tabBarActiveTintColor: tintColor,
+        sceneStyle: { backgroundColor: '#F6F5F1' },
+        tabBarActiveTintColor: '#365CF5',
+        tabBarInactiveTintColor: '#697386',
         tabBarHideOnKeyboard: true,
-        tabBarInactiveTintColor: mutedColor,
+        tabBarLabelStyle: { fontSize: 11, fontWeight: '600', marginTop: 0 },
+        tabBarIconStyle: { marginTop: 6 },
+        tabBarItemStyle: { paddingVertical: 0 },
         tabBarStyle: {
-          backgroundColor,
-          borderTopColor: isDark ? '#1F2937' : '#E5E7EB',
+          backgroundColor: '#FFFFFF',
+          borderTopColor: '#E5E7EB',
+          borderTopWidth: 1,
+          height: 62,
+          paddingTop: 6,
+          paddingBottom: 6,
+          elevation: 0,
         },
       }}
     >
@@ -34,7 +39,7 @@ function AppTabs() {
         name="(wallet)"
         options={{
           tabBarIcon: ({ color, focused, size }) => (
-            <Ionicons color={color as string} name={focused ? 'stats-chart' : 'stats-chart-outline'} size={size} />
+            <Ionicons color={color as string} name={focused ? 'stats-chart' : 'stats-chart-outline'} size={22} />
           ),
           title: 'Markets',
         }}
@@ -43,7 +48,7 @@ function AppTabs() {
         name="tools"
         options={{
           tabBarIcon: ({ color, focused, size }) => (
-            <Ionicons color={color as string} name={focused ? 'construct' : 'construct-outline'} size={size} />
+            <Ionicons color={color as string} name={focused ? 'construct' : 'construct-outline'} size={22} />
           ),
           title: 'Tools',
         }}
@@ -52,7 +57,7 @@ function AppTabs() {
         name="settings"
         options={{
           tabBarIcon: ({ color, focused, size }) => (
-            <Ionicons color={color as string} name={focused ? 'settings' : 'settings-outline'} size={size} />
+            <Ionicons color={color as string} name={focused ? 'settings' : 'settings-outline'} size={22} />
           ),
           title: 'Settings',
         }}
