@@ -47,8 +47,7 @@ Parity exists to make that gap visible and honest.
 
 ## Screenshots & demo
 
-Device screenshots and the demo video are being captured from the release build and will be
-added to `docs/screenshots/` and linked here once available.
+https://github.com/user-attachments/assets/e9c8685f-71d0-4f4d-825d-d974ebbc40dc
 
 ## How it works
 
