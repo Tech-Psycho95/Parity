@@ -26,9 +26,11 @@ flow on devnet.
 
 ### Download
 
-- **app-release.apk** — [GITHUB_RELEASE_URL_PLACEHOLDER]
-  (local build: `app/android/app/build/outputs/apk/release/app-release.apk`, 45.6 MB,
-  versionCode 1, debug-keystore signed)
+- **app-release.apk** — **PUBLISHED**: https://github.com/Tech-Psycho95/Parity/releases/download/v0.1.0/app-release.apk
+  (release page: https://github.com/Tech-Psycho95/Parity/releases/tag/v0.1.0 — pre-release `v0.1.0`;
+  local build: `app/android/app/build/outputs/apk/release/app-release.apk`, 45,651,421 bytes,
+  SHA-256 `9a088ef1b102b2f1bf45dd3ddaebb4dc9eed39312526a5f0b3d9beee0efeeb0c`,
+  versionCode 1, debug-keystore signed; uploaded checksum verified identical)
 
 ### Install
 

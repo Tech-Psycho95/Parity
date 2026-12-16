@@ -122,7 +122,8 @@ responses carry `source: "CoinGecko API"` and an `x-data-source` header.
 3. `adb install -r app/android/app/build/outputs/apk/release/app-release.apk` (or sideload the file)
 4. Open **Parity**, tap the asset, connect the wallet, sign a Trade Ticket.
 
-APK download link: `[APK_LINK_PLACEHOLDER]`
+APK download: **https://github.com/Tech-Psycho95/Parity/releases/download/v0.1.0/app-release.apk**
+(release: https://github.com/Tech-Psycho95/Parity/releases/tag/v0.1.0 — pre-release, debug-keystore signed, devnet default)
 
 ## Build from source
 

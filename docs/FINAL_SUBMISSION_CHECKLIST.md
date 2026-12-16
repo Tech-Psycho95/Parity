@@ -6,8 +6,9 @@ Track: **Seeker Mobile Apps** (CoinGecko API × Superteam "Long Tail"). Supertea
 - [x] Complete README — `README.md` (setup, CoinGecko usage, Solana Mobile usage, architecture, limitations).
 - [x] `.env.example` — `proxy/.env.example` and `app/.env.example` (placeholders only).
 - [ ] 2–4 genuine screenshots — **pending**: placeholders described in `docs/screenshots/README.md`; capture on device.
-- [ ] Release APK uploaded and linked — **pending**: local file exists
-  (`app/android/app/build/outputs/apk/release/app-release.apk`); upload URL placeholder in README/GITHUB_RELEASE.md.
+- [x] Release APK uploaded and linked — **done**: pre-release `v0.1.0` at
+  https://github.com/Tech-Psycho95/Parity/releases/tag/v0.1.0 with `app-release.apk`
+  (SHA-256 verified against local build); website Download button points at the direct asset URL.
 - [ ] Physical-device release APK testing — **pending** (user runs adb/device pass at the end).
 - [ ] Fake Wallet connection — **pending device test**.
 - [ ] Successful devnet signature — **pending device test**.

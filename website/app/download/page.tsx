@@ -24,20 +24,19 @@ export default function DownloadPage() {
           <div className="mt-9 flex flex-wrap justify-center gap-3">
             <a
               href={SITE.downloadUrl}
-              target="_blank"
-              rel="noreferrer"
               className="btn-primary !bg-lime !text-ink hover:!bg-[#d4f88a]"
+              download={SITE.apkFileName}
             >
-              <Download size={16} /> Download APK
+              <Download size={16} /> Download Android APK
             </a>
-            <a href={SITE.repoUrl} target="_blank" rel="noreferrer" className="btn-ghost !border-ivory/25 !bg-transparent !text-ivory hover:!border-ivory/60">
-              <Github size={16} /> GitHub repository
+            <a href={SITE.releasesUrl} target="_blank" rel="noreferrer" className="btn-ghost !border-ivory/25 !bg-transparent !text-ivory hover:!border-ivory/60">
+              <Github size={16} /> View all GitHub Releases
             </a>
           </div>
           <p className="mt-5 max-w-md rounded-lg border border-ivory/15 bg-ivory/5 px-4 py-3 text-xs leading-relaxed text-ivory/60">
-            Release status: the GitHub Release with the <code>{SITE.apkFileName}</code> asset is being
-            prepared — the button above opens the Releases page. Until it is published, you can build
-            from source (see the repository README).
+            Android preview. Requires Android. This version is distributed outside the Google Play
+            Store and must be installed manually (debug-keystore signed; defaults to Solana Devnet).
+            Release asset: <code>{SITE.apkFileName}</code> · tag <code>{SITE.releaseTag}</code>
           </p>
         </div>
       </section>
