@@ -1,159 +1,189 @@
-# Parity — Tokenized Stocks in Your Pocket
+# Parity
 
-**Parity** is a native Android app (built for Solana Seeker, works on any Android phone with a
-Mobile Wallet Adapter wallet) that shows what tokenized stocks/ETFs on Solana are *really*
-trading at, compared with the real-world equity price.
+**Know the gap before you act.**
+
+Built for the **CoinGecko API × Superteam Long Tail Hackathon — Seeker Mobile Apps track**.
+
+Parity is a native Android application that helps you understand how tokenized-stock prices on
+Solana relate to the real-world equity markets behind them — before you make a decision.
+
+[Live website](https://website-theta-ashy-43.vercel.app/) · [Download Android APK](https://github.com/Tech-Psycho95/Parity/releases/download/v0.1.0/app-release.apk) · [GitHub](https://github.com/Tech-Psycho95/Parity)
+
+---
 
 ## The problem
 
-Tokenized stocks trade 24/7. Stock markets don't. Outside market hours — or when a price feed
-is stale — a token's DEX price can drift from the underlying stock, and there was no quick way
-to see **what you are really paying**: a premium, a discount, and at what liquidity cost.
+Tokenized stocks trade **24/7** — nights, weekends, holidays. The stock markets behind them do
+not; US equities trade 09:30–16:00 (America/New_York) on business days.
 
-Parity answers, per asset: token price vs real-world reference price (premium/discount in bps),
-liquidity grade and estimated slippage, whether the US market is currently open, and a wallet
-flow to record a trade ticket signed through the Mobile Wallet Adapter.
+Because of that, a token's price on a crypto market can drift away from the underlying stock's
+real price. A user who only sees the token price has no idea whether they are paying a
+**premium** or getting a **discount** — and how much **liquidity** and **slippage** sit behind
+that price. During off-hours, the gap can be especially misleading, because there is no live
+reference price to compare against at all.
 
-## Key features
+Parity exists to make that gap visible and honest.
 
-- **Markets screen** — live list of tokenized assets on Solana (xStocks): price, 24h change,
-  liquidity, volume, liquidity grade (A–D) and a Parity badge (**In line** < 50 bps,
-  **Watch** 50–150 bps, **Dislocated** > 150 bps, **Not comparable** when the market is closed
-  or the reference is older than 10 min). Search, pull-to-refresh, loading/error/offline states.
-- **Asset detail** — deterministic summary line; Parity card (token price, reference price,
-  premium bps, reference age, market session); liquidity & slippage card ($100 / $1k / $10k);
-  security card (mint/freeze authority, top-10 holder share); top pools.
-- **Sign Trade Ticket (devnet)** — a memo transaction signed via the Mobile Wallet Adapter
-  recording ticker, token price, reference price, premium bps, session, timestamp and
-  "Data: CoinGecko API". Haptic feedback, Solscan link.
-- **Cloudflare Worker proxy** — all market data goes through the worker; no API keys in the app.
-- Badges always carry text; a premium from a stale or closed-market reference is never shown
-  as live ("Not comparable").
+## What Parity does
 
-## Screenshots
+- **Markets screen** — a curated list of tokenized xStocks on Solana (TSLAx, NVDAx, AAPLx, SPYx,
+  QQQx) with live token price, 24h change, liquidity, volume, a liquidity grade (A–D) and a
+  Parity badge, plus search, pull-to-refresh and offline/last-known states.
+- **Asset detail** — token price vs the real-world reference price, the **premium/discount in
+  basis points**, how fresh the reference is (age in seconds), and the current US market
+  session (Regular / Pre / After / Closed).
+- **Liquidity & slippage** — pool liquidity, 24h volume, and estimated price impact for
+  $100 / $1,000 / $10,000 orders.
+- **Security & pools** — mint and freeze authority status, top-10 holder share, and the top
+  pools where the token trades.
+- **Honest "Not comparable"** — when the market is closed or the reference is older than
+  10 minutes, Parity says so instead of showing a stale premium as if it were live.
+- **Solana Mobile wallet integration** — connect any Mobile Wallet Adapter wallet and sign a
+  **Devnet Trade Ticket** (see below).
 
-Placeholders — to be replaced with genuine device screenshots after on-device testing:
+## Screenshots & demo
 
-- `docs/screenshots/01-markets.png` — Markets screen
-- `docs/screenshots/02-asset-detail.png` — Asset detail / Parity card
-- `docs/screenshots/03-devnet-trade-ticket.png` — Devnet Trade Ticket signing result
+Device screenshots and the demo video are being captured from the release build and will be
+added to `docs/screenshots/` and linked here once available.
 
-## Technology stack
+## How it works
 
-- App: Expo 58 / React Native 0.88 (custom dev client, **not Expo Go**), TypeScript,
-  Solana Kit 8.x, `@wallet-ui/react-native-kit` (MWA), TanStack Query, expo-router,
-  scaffolded with `npx solana-mobile@latest create --template expo-kit-wallet`.
-- Proxy: Cloudflare Worker (TypeScript, wrangler), vitest for the parity engine.
-- Data: CoinGecko onchain API (Pro), Finnhub quotes, Pyth Hermes (fallback code path),
-  Solana mainnet RPC (security info).
+1. The app retrieves token market data (price, 24h change, liquidity, volume, pools) from the
+   CoinGecko onchain API for Solana, through a Cloudflare Worker proxy.
+2. It retrieves the reference equity price (with its publish timestamp) from Finnhub.
+3. It computes **premium (bps) = (token price − reference price) / reference price × 10,000**.
+4. It checks whether the comparison is reliable: session not Closed **and** reference younger
+   than 10 minutes.
+5. It presents the result as **In line** (< 50 bps), **Watch** (50–150 bps), **Dislocated**
+   (> 150 bps) — or **Not comparable** when the conditions above are not met.
+
+Liquidity grade: **A** if estimated impact < 0.5% at a $10k order, **B** if < 0.5% at $1k,
+**C** if < 1% at $1k, otherwise **D**. Slippage estimate = S / (R + S), where S is the order size
+and R is half of the pool liquidity (a rough estimate; a live DEX quote is the source of truth
+for an actual trade). The parity rules are pure functions with unit tests (`proxy/src/parity.ts`).
+
+## How CoinGecko API is used
+
+CoinGecko supplies all token market and pool data. The app never calls CoinGecko directly and
+contains no API key — it talks to our Cloudflare Worker proxy, which holds the key and adds a
+20-second cache with a last-good fallback.
+
+Proxy base: `https://parity-proxy.parity-shv-demo.workers.dev` (public; secrets stay server-side).
+
+| Proxy endpoint | CoinGecko API call | Used for | Screen |
+|---|---|---|---|
+| `GET /assets` | `GET /onchain/networks/solana/tokens/multi/{mints}` (batch ≤ 30 mints, network `solana`) | price, liquidity, volume per asset | Markets |
+| `GET /assets` | `GET /onchain/networks/solana/tokens/{mint}/pools?page=1` | 24h change, per-pool data | Markets |
+| `GET /assets/:mint` | both of the above | full asset view, top pools | Asset Detail |
+
+Fields used: `price_usd`, `total_reserve_in_usd`, `volume_usd.h24`, `market_cap_usd` (tokens);
+`price_change_percentage.h24`, `reserve_in_usd` (pools). Auth: `x-cg-pro-api-key` header, sent only
+by the proxy against `https://pro-api.coingecko.com/api/v3`. Every data screen carries a visible
+**"Data: CoinGecko API"** attribution.
+
+## Built for Solana Mobile
+
+Parity is a native Android app scaffolded from the official Solana Mobile template
+(`expo-kit-wallet`: Expo + React Native + Solana Kit + Mobile Wallet Adapter, custom dev client).
+
+- **Wallet connection** goes through the Mobile Wallet Adapter: `connect()` opens the user's MWA
+  wallet (e.g. Solana Mobile Fake Wallet for testing) for approval.
+- **Devnet Sign Trade Ticket**: on an asset page, the user signs a memo-only transaction that
+  records the ticker, token price, reference price, premium bps, market session, cluster,
+  timestamp and `Data: CoinGecko API`. The transaction is **signed but never broadcast** — a
+  review-and-sign demonstration that needs no mainnet funds. On success the app shows the
+  signature with a Solscan (devnet) link and a haptic confirmation.
+
+Parity does **not** execute stock purchases or Jupiter swaps; the wallet flow in this build is the
+devnet memo ticket only. Only sign transactions you fully understand.
 
 ## Architecture
 
 ```
-Android app (com.parity.app)
-   │  HTTPS only; the app contains NO API keys — just the public proxy URL
-   ▼
+Android app (com.parity.app, Expo/RN, dev client)
+      │  HTTPS, public proxy URL only — no keys in the app
+      ▼
 Cloudflare Worker  https://parity-proxy.parity-shv-demo.workers.dev
-   │  secrets via wrangler secrets; 20 s cache; last-good fallback with stale:true
-   ├─► CoinGecko Pro API  (onchain, network=solana)   — core of every data screen
-   ├─► Finnhub /api/v1/quote                          — reference prices
-   ├─► Pyth Hermes /v2/updates/price/latest          — fallback (public endpoint currently 401)
-   └─► Solana RPC (getAccountInfo, getTokenLargestAccounts, getTokenSupply)
+      │  secrets (wrangler), 20 s cache, last-good fallback (stale: true)
+      ├─► CoinGecko Pro API  /api/v3/onchain/networks/solana/...   (token market + pools)
+      ├─► Finnhub  /api/v1/quote                                    (reference prices + timestamp)
+      └─► Solana RPC mainnet                                        (mint/freeze authority, top holders)
+
+Wallet:  app ◄── Mobile Wallet Adapter ──► user's MWA wallet (devnet signing demo)
 ```
 
-## Setup (developers)
+## Technology stack
 
-Prereqs: Node 24, JDK 17, Android SDK (platform 35, build-tools 35.0.0, platform-tools,
-CMake 3.31+). On Windows, build from a short path (e.g. `C:\p`) — the stock SDK Ninja
-fails on paths > 260 chars.
+| Layer | Technologies |
+|---|---|
+| Android app | Expo 58, React Native 0.88, TypeScript, Solana Kit, `@wallet-ui/react-native-kit` (MWA), TanStack Query, expo-router |
+| Blockchain / wallet | Solana (devnet default), Mobile Wallet Adapter, memo program |
+| Data | CoinGecko onchain API (Pro), Finnhub quotes, Solana RPC |
+| Proxy | Cloudflare Worker (TypeScript), deployed with wrangler |
+| Website | Next.js 15 (App Router), React 19, TypeScript, Tailwind CSS, hosted on Vercel |
+| Testing | vitest (parity engine, 17 tests) |
+
+## Installation (Android)
+
+1. Download the preview APK on your Android phone:
+   **[app-release.apk](https://github.com/Tech-Psycho95/Parity/releases/download/v0.1.0/app-release.apk)**
+   (45.6 MB, SHA-256 `9a088ef1b102b2f1bf45dd3ddaebb4dc9eed39312526a5f0b3d9beee0efeeb0c`).
+2. Open the file and allow installation from your file manager/browser if Android prompts.
+3. Launch **Parity**. To try the wallet flow, install an MWA wallet (e.g. the
+   [Solana Mobile Fake Wallet](https://github.com/solana-mobile/mobile-wallet-adapter/releases))
+   — the app defaults to **Devnet**.
+
+Notes: this is a development preview signed with a debug keystore — it is **not** a Google Play
+release and must be sideloaded. Wallet signing in this build is devnet-only.
+
+## Development setup
+
+Prerequisites: Node 24, JDK 17, Android SDK (platform 35, build-tools 35.0.0, platform-tools).
 
 ```bash
-# Proxy
+# Proxy (local)
 cd proxy && npm install
-cp .env.example .dev.vars        # add your keys locally; never commit
-npx wrangler dev                 # local dev
-npx wrangler secret put COINGECKO_API_KEY   # production secrets
-npx wrangler secret put REFERENCE_API_KEY
-npx wrangler deploy              # -> https://parity-proxy.parity-shv-demo.workers.dev
+cp .env.example .dev.vars     # add your own keys locally — never commit this file
+npx wrangler dev              # http://localhost:8787
+# production: npx wrangler secret put COINGECKO_API_KEY (and REFERENCE_API_KEY), then npx wrangler deploy
 
 # App
 cd app && npm install
-# app/.env already contains: EXPO_PUBLIC_PROXY_URL=https://parity-proxy.parity-shv-demo.workers.dev
-npx expo run:android             # builds, installs and launches on a connected phone
+# app/.env: EXPO_PUBLIC_PROXY_URL=https://parity-proxy.parity-shv-demo.workers.dev
+npx expo run:android          # build, install and launch on a connected phone
+
+# Website
+cd website && npm install && npm run dev    # http://localhost:3210
+
+# Tests
+cd proxy && npm test          # parity engine unit tests
 ```
 
-## Environment configuration
+Environment variables (all secrets live only in `proxy/.dev.vars` / wrangler secrets, never in
+the app or repo): `COINGECKO_API_KEY` (CoinGecko Pro), `REFERENCE_API_KEY` (Finnhub),
+`EXPO_PUBLIC_PROXY_URL` (app, public URL). See `proxy/.env.example` and `app/.env.example`.
 
-- Proxy secrets (wrangler secrets / `.dev.vars`, never committed): `COINGECKO_API_KEY`,
-  `REFERENCE_API_KEY`, optional `CG_USE_DEMO`. See `proxy/.env.example`.
-- App: `app/.env` with `EXPO_PUBLIC_PROXY_URL` (public URL, not a secret). See `app/.env.example`.
-- Ignored: `.dev.vars`, `.env`, `local.properties`, `.wrangler/`, build outputs.
+## Limitations
 
-## How the CoinGecko API is used
-
-All market data comes from the CoinGecko onchain API, base
-`https://pro-api.coingecko.com/api/v3`, header `x-cg-pro-api-key` (held only by the worker):
-
-| Proxy endpoint | CoinGecko calls | Fields used | App screen |
-|---|---|---|---|
-| `GET /assets` | `GET /onchain/networks/solana/tokens/multi/{mints}` (batch ≤ 30) | `price_usd`, `total_reserve_in_usd`, `volume_usd.h24`, `market_cap_usd` | Markets |
-| `GET /assets` | `GET /onchain/networks/solana/tokens/{mint}/pools?page=1` | `price_change_percentage.h24` (the token endpoint has no change field), `reserve_in_usd` | Markets (24h change) |
-| `GET /assets/:mint` | same token + pools endpoints | as above + top-5 pools | Asset Detail |
-
-Verified against the live API. Every data screen shows **"Data: CoinGecko API"**; proxy
-responses carry `source: "CoinGecko API"` and an `x-data-source` header.
-
-## How Solana Mobile is used
-
-- Scaffolded from the official `expo-kit-wallet` template (MWA-capable custom dev build).
-- **Connect wallet**: MWA `connect()` through `useMobileWallet()` — works with any MWA wallet
-  (tested path: Solana Mobile Fake Wallet).
-- **Sign Trade Ticket (devnet)**: builds a memo-only transaction (fee payer = connected wallet,
-  latest blockhash, memo program) and requests `signTransactions` over MWA. The memo records
-  `ticker | token price | reference price | premium bps | session | cluster | timestamp |
-  Data: CoinGecko API`. Haptic feedback on success; Solscan link (`?cluster=devnet`). Sign-only,
-  nothing is broadcast — so judges can demo the wallet flow without mainnet funds.
-- The app defaults to **Devnet** (cluster selector in the header).
-
-## Install the APK
-
-1. Enable USB debugging on an Android phone, connect it.
-2. Install the Fake Wallet: https://github.com/solana-mobile/mobile-wallet-adapter/releases
-3. `adb install -r app/android/app/build/outputs/apk/release/app-release.apk` (or sideload the file)
-4. Open **Parity**, tap the asset, connect the wallet, sign a Trade Ticket.
-
-APK download: **https://github.com/Tech-Psycho95/Parity/releases/download/v0.1.0/app-release.apk**
-(release: https://github.com/Tech-Psycho95/Parity/releases/tag/v0.1.0 — pre-release, debug-keystore signed, devnet default)
-
-## Build from source
-
-```bash
-cd app && npm install && npx expo run:android          # debug/dev-client build
-cd app/android && ./gradlew assembleRelease              # release APK
-cd proxy && npm test                                    # parity engine tests (17)
-```
-
-## Known limitations
-
-- 5 assets (xStocks) in the registry; the PRD mentions 8 — extra mints must be verified with
-  issuers, not guessed.
-- No charts, alerts, portfolio, or Jupiter swap (descoped for the deadline).
-- Pyth Hermes public endpoint currently returns 401 — Finnhub is the working reference source.
-- Top-10 holder share may read "Unavailable" on the public Solana RPC.
-- Release APK is signed with the debug keystore (sideload OK; not a Play release).
-- MWA connect/sign has **not yet been verified on a physical device**.
-
-## Timeline
-
-Built from **December 1, 2026** onwards for the CoinGecko API × Superteam "Long Tail" hackathon
-(Seeker Mobile Apps track).
+- The registry currently covers **5 verified xStocks assets** on Solana.
+- Reference prices depend on the Finnhub quote feed; when a fresh reference is unavailable
+  (market closed / stale), the asset shows **Not comparable** by design.
+- The current version includes Markets, Asset Detail and the Devnet Trade Ticket. It does **not**
+  include swap execution, portfolio tracking, price charts, or price alerts.
+- The APK is a debug-signed sideload preview, not a Play Store build; the wallet demo is
+  devnet-only.
 
 ## Attribution & disclaimer
 
-- Market data: **CoinGecko API**. Reference prices: Finnhub. Security info: Solana RPC.
-- **Not investment advice; tokenized assets may be restricted in your jurisdiction.**
+- Market data: **CoinGecko API**. Reference prices: **Finnhub**. Security data: Solana RPC.
+- Parity is informational software — **not investment advice**. Tokenized assets may be restricted
+  in some jurisdictions.
+
+## Hackathon
+
+Built for the **CoinGecko API × Superteam Long Tail Hackathon**, **Seeker Mobile Apps** track.
 
 ## License
 
-No license has been chosen yet; template LICENSE (Apache-2.0 from create-solana-dapp) is present
-in `app/` — confirm before publishing.
+The Android app sources under `app/` are licensed under the Apache License 2.0 (see
+[`app/LICENSE`](app/LICENSE), inherited from the official Solana Mobile template).
