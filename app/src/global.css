@@ -3,3 +3,28 @@
 
 @import 'heroui-native/styles';
 @source '../node_modules/heroui-native/lib';
+
+@theme {
+  --color-ink: #101827;
+  --color-ivory: #f6f5f1;
+  --color-cobalt: #365cf5;
+  --color-cobalt-dark: #2a4ad4;
+  --color-lime: #c7f36a;
+  --color-slate: #697386;
+  --color-border: #e5e7eb;
+  --color-ok: #15803d;
+  --color-ok-bg: #e7f6ec;
+  --color-watch: #b45309;
+  --color-watch-bg: #fcf1e3;
+  --color-off: #b91c1c;
+  --color-off-bg: #fbeaea;
+  --color-na: #6b7280;
+  --color-na-bg: #eff0f2;
+  --font-sans: 'Inter', 'Roboto', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+}
+
+html,
+body {
+  background-color: #f6f5f1;
+}
+

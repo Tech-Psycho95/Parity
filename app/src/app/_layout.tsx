@@ -3,7 +3,6 @@ import '../global.css'
 import Ionicons from '@expo/vector-icons/Ionicons'
 import { Tabs } from 'expo-router/js-tabs'
 import { AppProviders } from '@/features/core/data-access/app-providers'
-import { useTheme } from '@/features/shell/data-access/use-theme'
 
 export default function Layout() {
   return (
@@ -14,19 +13,22 @@ export default function Layout() {
 }
 
 function AppTabs() {
-  const { backgroundColor, isDark, mutedColor, tintColor } = useTheme()
-
   return (
     <Tabs
       screenOptions={{
         headerShown: false,
-        sceneStyle: { backgroundColor },
-        tabBarActiveTintColor: tintColor,
+        sceneStyle: { backgroundColor: '#F6F5F1' },
+        tabBarActiveTintColor: '#365CF5',
+        tabBarInactiveTintColor: '#697386',
         tabBarHideOnKeyboard: true,
-        tabBarInactiveTintColor: mutedColor,
+        tabBarLabelStyle: { fontSize: 11, fontWeight: '600', marginTop: -2 },
+        tabBarIconStyle: { marginTop: 4 },
         tabBarStyle: {
-          backgroundColor,
-          borderTopColor: isDark ? '#1F2937' : '#E5E7EB',
+          backgroundColor: '#FFFFFF',
+          borderTopColor: '#E5E7EB',
+          borderTopWidth: 1,
+          height: 64,
+          paddingBottom: 8,
         },
       }}
     >

@@ -1,31 +1,33 @@
 import { Stack } from 'expo-router/stack'
 
-import { ClusterUiSelect } from '@/features/cluster/ui/cluster-ui-select'
-import { useTheme } from '@/features/shell/data-access/use-theme'
-import { ShellUiHeaderTitle } from '@/features/shell/ui/shell-ui-page-header'
+import { useAppCluster } from '@/features/cluster/data-access/cluster-provider'
+import { NetworkBadge } from '@/features/parity/ui/badges'
+
+const HEADER_STYLE = {
+  headerStyle: { backgroundColor: '#F6F5F1' },
+  headerTitleStyle: { color: '#101827', fontWeight: '700' as const, fontSize: 17 },
+  headerShadowVisible: false,
+  headerTintColor: '#365CF5',
+}
+
+function HeaderRight() {
+  const { cluster } = useAppCluster()
+  return <NetworkBadge label={cluster.label} />
+}
 
 export default function WalletLayout() {
-  const { foregroundColor, navigationHeaderOptions, tintColor } = useTheme()
-
   return (
     <Stack
       screenOptions={{
         gestureEnabled: true,
-        ...navigationHeaderOptions,
+        contentStyle: { backgroundColor: '#F6F5F1' },
+        ...HEADER_STYLE,
       }}
     >
       <Stack.Screen
         name="index"
         options={{
-          headerRight: () => <ClusterUiSelect contentWidth={280} triggerClassName="min-w-36 rounded-xl px-3 py-2" />,
-          headerTitle: () => (
-            <ShellUiHeaderTitle
-              foregroundColor={foregroundColor}
-              icon="wallet-outline"
-              tintColor={tintColor}
-              title="Markets"
-            />
-          ),
+          headerShown: false,
           title: 'Markets',
         }}
       />
@@ -34,21 +36,15 @@ export default function WalletLayout() {
         options={{
           headerTitle: 'Asset',
           title: 'Asset',
+          headerRight: HeaderRight,
         }}
       />
       <Stack.Screen
         name="activity"
         options={{
-          headerRight: () => <ClusterUiSelect contentWidth={280} triggerClassName="min-w-36 rounded-xl px-3 py-2" />,
-          headerTitle: () => (
-            <ShellUiHeaderTitle
-              foregroundColor={foregroundColor}
-              icon="time-outline"
-              tintColor={tintColor}
-              title="Activity"
-            />
-          ),
+          headerTitle: 'Activity',
           title: 'Activity',
+          headerRight: HeaderRight,
         }}
       />
     </Stack>

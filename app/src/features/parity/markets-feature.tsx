@@ -1,103 +1,78 @@
 import { useState } from 'react'
-import { FlatList, Pressable, RefreshControl, Text, TextInput, View } from 'react-native'
-import { Card } from 'heroui-native'
+import { FlatList, RefreshControl, Text, TextInput, View } from 'react-native'
+import Ionicons from '@expo/vector-icons/Ionicons'
 import { useRouter } from 'expo-router'
 
-import {
-  badgeColors,
-  formatUsd,
-  formatCompact,
-  useMarkets,
-  type AssetQuote,
-} from '@/features/parity/api'
+import { useMarkets, type AssetQuote } from '@/features/parity/api'
 import { DATA_SOURCE } from '@/features/parity/config'
-
-function BadgeChip({ badge }: { badge: AssetQuote['badge'] }) {
-  const { bg, text } = badgeColors(badge)
-  return (
-    <View style={{ backgroundColor: bg }} className="rounded-full px-2.5 py-1">
-      <Text style={{ color: text }} className="text-xs font-semibold">
-        {badge ?? 'Not comparable'}
-      </Text>
-    </View>
-  )
-}
-
-function MarketRow({ item, onPress }: { item: AssetQuote; onPress: () => void }) {
-  const change = item.change24hPct
-  return (
-    <Pressable onPress={onPress} accessibilityRole="button">
-      <Card className="mb-3 p-4">
-        <View className="flex-row items-center justify-between">
-          <View className="flex-1">
-            <Text className="text-lg font-bold text-white">{item.ticker}</Text>
-            <Text className="text-xs text-neutral-400">{item.name}</Text>
-          </View>
-          <BadgeChip badge={item.badge} />
-        </View>
-        <View className="mt-3 flex-row items-end justify-between">
-          <Text className="text-4xl font-bold text-white">{formatUsd(item.priceUsd)}</Text>
-          <View className="items-end">
-            <Text className={(change ?? 0) >= 0 ? 'text-green-400' : 'text-red-400'}>
-              {change === null ? '—' : `${change >= 0 ? '+' : ''}${change.toFixed(2)}%`}
-            </Text>
-            <Text className="text-xs text-neutral-400">Liq {formatCompact(item.liquidityUsd)} · {item.liquidityGrade ?? '—'}</Text>
-          </View>
-        </View>
-        {item.stale ? (
-          <Text className="mt-2 text-xs text-amber-400">Showing last-known data (source unavailable)</Text>
-        ) : null}
-      </Card>
-    </Pressable>
-  )
-}
+import { AssetCard } from '@/features/parity/ui/asset-card'
+import { NetworkBadge } from '@/features/parity/ui/badges'
+import { LoadingView, StateView } from '@/features/parity/ui/primitives'
+import { useAppCluster } from '@/features/cluster/data-access/cluster-provider'
 
 export function MarketsFeature() {
   const router = useRouter()
+  const { cluster } = useAppCluster()
   const { data, isLoading, isError, error, refetch, isRefetching, dataUpdatedAt } = useMarkets()
   const [query, setQuery] = useState('')
 
   const assets = (data?.assets ?? []).filter(
-    (a) => a.ticker.toLowerCase().includes(query.toLowerCase()) || a.name.toLowerCase().includes(query.toLowerCase()),
+    (a) =>
+      a.ticker.toLowerCase().includes(query.toLowerCase()) ||
+      a.name.toLowerCase().includes(query.toLowerCase()),
   )
 
   const lastUpdated = dataUpdatedAt ? new Date(dataUpdatedAt).toLocaleTimeString() : null
 
   return (
-    <View className="flex-1">
-      <TextInput
-        value={query}
-        onChangeText={setQuery}
-        placeholder="Search ticker or name"
-        placeholderTextColor="#6B7280"
-        className="mb-3 rounded-xl border border-neutral-800 px-4 py-2.5 text-white"
-        autoCapitalize="none"
-      />
+    <View className="flex-1 bg-ivory">
+      {/* Screen header */}
+      <View className="flex-row items-end justify-between px-5 pb-4 pt-3">
+        <View>
+          <Text className="text-[30px] font-bold tracking-tight text-ink">Markets</Text>
+          <Text className="mt-1 text-[14px] text-slate">Tokenized stocks, in context.</Text>
+        </View>
+        <NetworkBadge label={cluster.label} />
+      </View>
+
+      {/* Search */}
+      <View className="px-5 pb-3">
+        <View className="flex-row items-center gap-2.5 rounded-2xl border border-border bg-white px-4" style={{ height: 46 }}>
+          <Ionicons name="search-outline" size={17} color="#697386" />
+          <TextInput
+            value={query}
+            onChangeText={setQuery}
+            placeholder="Search ticker or name"
+            placeholderTextColor="#9AA1AE"
+            className="flex-1 text-[15px] text-ink"
+            autoCapitalize="none"
+            autoCorrect={false}
+          />
+        </View>
+      </View>
+
+      {/* List / states */}
       {isLoading ? (
-        <View className="flex-1 items-center justify-center">
-          <Text className="text-neutral-400">Loading markets…</Text>
-        </View>
+        <LoadingView label="Loading markets…" />
       ) : isError ? (
-        <View className="flex-1 items-center justify-center gap-2">
-          <Text className="text-red-400">Could not load markets</Text>
-          <Text className="text-xs text-neutral-500">{String(error)}</Text>
-        </View>
+        <StateView title="Couldn't load markets" hint={String(error)} />
       ) : assets.length === 0 ? (
-        <View className="flex-1 items-center justify-center">
-          <Text className="text-neutral-400">No assets match “{query}”</Text>
-        </View>
+        <StateView title="No assets match" hint={`Nothing found for “${query}”.`} />
       ) : (
         <FlatList
           data={assets}
           keyExtractor={(item) => item.ticker}
-          renderItem={({ item }) => (
-            <MarketRow item={item} onPress={() => item.mint && router.push(`/asset/${item.mint}`)} />
+          contentContainerClassName="px-5 pb-6"
+          renderItem={({ item }: { item: AssetQuote }) => (
+            <AssetCard item={item} onPress={() => item.mint && router.push(`/asset/${item.mint}`)} />
           )}
-          refreshControl={<RefreshControl refreshing={isRefetching} onRefresh={() => void refetch()} tintColor="#9CA3AF" />}
+          refreshControl={
+            <RefreshControl refreshing={isRefetching} onRefresh={() => void refetch()} tintColor="#365CF5" />
+          }
           ListFooterComponent={
-            <View className="items-center gap-1 py-3">
-              <Text className="text-xs text-neutral-500">Data: {DATA_SOURCE}</Text>
-              {lastUpdated ? <Text className="text-xs text-neutral-600">Updated {lastUpdated}</Text> : null}
+            <View className="items-center gap-1 pb-2 pt-4">
+              <Text className="text-[11px] text-slate">Data: {DATA_SOURCE}</Text>
+              {lastUpdated ? <Text className="text-[11px] text-slate/70">Updated {lastUpdated}</Text> : null}
             </View>
           }
         />
